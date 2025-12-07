@@ -1,24 +1,42 @@
-import requests
-import yagmail
-import dotenv
-import os
+from difflib import SequenceMatcher
+from datetime import datetime
 
-dotenv.load_dotenv()
-password = os.getenv('PASSWORD')
-API_KEY = os.getenv('API_KEY')
+predefined_inputs_to_responeses = {
+    "what's your name": "I'm ChatBuddy, your virtual assistant.",
+    "how old are you": "I'm ageless! But I was coded quite recently.",
+    "what can you do": "I can chat with you and tell you the time!",
+    "tell me the time": "GET_TIME",
+    "who created you": "A Python programmer brought me to life.",
+    "goodbye": "See you later, Take care!",
+    "thank you": "You're welcome!",
+    "what's the weather like": "I'm not sure, but it's always sunny in my world"
+}
 
-lat = 41.6938
-lon = 44.8015
-url = f'https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={API_KEY}&units=metric'
+print("Hi! I'm ChatBuddy. Ask me anything or type 'quit' to leave.")
 
-response = requests.get(url)
-temperature = response.json()['main']['temp']
+while True:
+    user_message = input('You: ')
+    if user_message.lower() in ('quit', 'exit'):
+        print('ChatBuddy: Bye')
+        break
 
-sender_email = 'gabitephnadze@gmail.com'
+    best_match_response = "Sorry, I did not understand that question."
+    best_match_score = 0.0
 
-yag = yagmail.SMTP(sender_email, password)
+    for known_input in predefined_inputs_to_responeses:
+        similarity_score = SequenceMatcher(
+            a=user_message.lower(), 
+            b=known_input.lower()
+        ).ratio()
+        
+        if similarity_score > best_match_score:
+            best_match_score = similarity_score
+            best_match_response = predefined_inputs_to_responeses[known_input]
 
-subject = 'Message'
-body = f'Now, in Tbilisi the temperature is {temperature}, have a great day!'
+    if best_match_response == "GET_TIME":
+        best_match_response = f"The current time is: {datetime.now():%H:%M}"
 
-yag.send(to='lelaberidze1981@gmail.com', subject=subject, contents=body)
+    if best_match_score < best_match_score:
+        best_match_response = "Sorry, I did not understand that question."
+
+    print(f'ChatBuddy: {best_match_response} (similarity: {best_match_score:.2%})')
