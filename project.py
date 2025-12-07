@@ -1,14 +1,24 @@
-import streamlit
+import requests
+import yagmail
+import dotenv
+import os
 
-streamlit.title('კმ/მილი გადამყვანი')
+dotenv.load_dotenv()
+password = os.getenv('PASSWORD')
+API_KEY = os.getenv('API_KEY')
 
-option = streamlit.radio('აირჩიეთ:', ('კმ/მილი', 'მილი/კმ'))
+lat = 41.6938
+lon = 44.8015
+url = f'https://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={API_KEY}&units=metric'
 
-value = streamlit.number_input('შეიყვანეთ რიცხვი')
+response = requests.get(url)
+temperature = response.json()['main']['temp']
 
-if option == 'კმ/მილი':
-    result = value * 0.62
-    streamlit.write(f'{value} კმ = {result:.3f} მილი')
-if option == 'მილი/კმ':
-    result = value / 0.62
-    streamlit.write(f'{value} მილი = {result:.3f} კმ')
+sender_email = 'gabitephnadze@gmail.com'
+
+yag = yagmail.SMTP(sender_email, password)
+
+subject = 'Message'
+body = f'Now, in Tbilisi the temperature is {temperature}, have a great day!'
+
+yag.send(to='lelaberidze1981@gmail.com', subject=subject, contents=body)

@@ -1,1 +1,1 @@
-This code converts km to mile and mile to km.
+this code sents an email of the Tbilisi city temperature.
